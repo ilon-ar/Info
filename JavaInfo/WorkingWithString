@@ -1,0 +1,276 @@
+В Java строки — это последовательности символов, представленные классом 
+java.lang.String. Одной из ключевых особенностей строк в Java является 
+их неизменяемость (immutability). Это означает, что после создания объекта 
+String его содержимое нельзя изменить. Любая операция, которая, казалось бы, 
+"изменяет" строку (например, приведение к верхнему регистру, конкатенация), 
+на самом деле создает совершенно новый объект String.
+
+Класс String предоставляет огромное количество методов для работы со строками. Давайте рассмотрим наиболее часто используемые и важные из них.
+
+▌Основные концепции
+
+1. Неизменяемость: Как уже упомянуто, String объекты неизменяемы. 
+Если вам нужна изменяемая строка, используйте StringBuilder или StringBuffer.
+2. Литералы и объекты: Строки могут быть созданы как литералы 
+(например, "Hello") или как объекты (new String("Hello")). 
+Литералы оптимизированы Java и хранятся в "пуле строк".
+3. Индексация: Символы в строке индексируются от 0 до length() - 1.
+
+▌Методы для работы со строками
+
+▌1. Получение информации о строке
+
+*  int length(): Возвращает количество символов в строке.
+    String s = "Hello";
+    System.out.println(s.length()); // 5
+
+*  boolean isEmpty(): Проверяет, является ли строка пустой (содержит 0 символов).
+    String s1 = "";
+    String s2 = " ";
+    System.out.println(s1.isEmpty()); // true
+    System.out.println(s2.isEmpty()); // false (содержит пробел)
+
+*  boolean isBlank() (Java 11+): Проверяет, является ли строка пустой 
+   или содержит только пробельные символы (пробелы, табы, переносы строк и т.д.).
+    String s1 = "";
+    String s2 = "   ";
+    String s3 = " Hello ";
+    System.out.println(s1.isBlank()); // true
+    System.out.println(s2.isBlank()); // true
+    System.out.println(s3.isBlank()); // false
+
+*  char charAt(int index): Возвращает символ по указанному индексу.
+    String s = "World";
+    System.out.println(s.charAt(0)); // W
+    System.out.println(s.charAt(4)); // d
+    // System.out.println(s.charAt(5)); // StringIndexOutOfBoundsException
+
+### 2. Сравнение строк
+
+•  boolean equals(Object another): Сравнивает содержимое двух строк. 
+   Предпочтительный метод для сравнения строк на равенство.
+    String s1 = "Java";
+    String s2 = "Java";
+    String s3 = new String("Java");
+    String s4 = "java";
+
+    System.out.println(s1.equals(s2)); // true
+    System.out.println(s1.equals(s3)); // true
+    System.out.println(s1.equals(s4)); // false (регистр имеет значение)
+    System.out.println(s1 == s2); // true (оба ссылаются на один и тот же строковый литерал в пуле)
+    System.out.println(s1 == s3); // false (s3 - новый объект в памяти, не из пула)
+
+Важно: == сравнивает ссылки на объекты (указывают ли они на один и тот же 
+объект в памяти), а equals() сравнивает содержимое объектов. 
+Для строк всегда используйте equals() (или equalsIgnoreCase()) 
+для проверки равенства содержимого.
+
+•  boolean equalsIgnoreCase(String another): Сравнивает содержимое двух строк без учета регистра.
+    String s1 = "Hello";
+    String s2 = "hello";
+    System.out.println(s1.equalsIgnoreCase(s2)); // true
+
+
+*  int compareTo(String another): Сравнивает строки лексикографически
+ (по алфавиту). Возвращает:
+  •  0, если строки равны.
+  •  Отрицательное число, если текущая строка "меньше" (идет раньше в алфавите)
+     другой строки.
+  •  Положительное число, если текущая строка "больше" (идет позже в алфавите) 
+    другой строки.
+
+    String s1 = "apple";
+    String s2 = "banana";
+    String s3 = "apple";
+    System.out.println(s1.compareTo(s2)); // Отрицательное число (например, -1)
+    System.out.println(s2.compareTo(s1)); // Положительное число (например, 1)
+    System.out.println(s1.compareTo(s3)); // 0
+
+*  boolean startsWith(String prefix): Проверяет, начинается ли строка с 
+    указанного префикса.
+•  boolean endsWith(String suffix): Проверяет, заканчивается ли строка 
+    указанным суффиксом.
+
+    String filename = "document.pdf";
+    System.out.println(filename.startsWith("doc")); // true
+    System.out.println(filename.endsWith(".pdf")); // true
+
+### 3. Поиск в строке
+
+•  boolean contains(CharSequence s): Проверяет, содержит ли строка указанную
+     последовательность символов.
+
+    String text = "Java programming";
+    System.out.println(text.contains("prog")); // true
+    System.out.println(text.contains("C++")); // false
+
+*  int indexOf(int ch) / int indexOf(String str): Возвращает индекс первого
+ вхождения указанного символа или подстроки. Если не найдено, возвращает -1.
+•  int lastIndexOf(int ch) / int lastIndexOf(String str): Возвращает индекс
+ последнего вхождения.
+
+    String s = "abracadabra";
+    System.out.println(s.indexOf('a'));      // 0
+    System.out.println(s.lastIndexOf('a'));   // 8
+    System.out.println(s.indexOf("bra"));    // 1
+    System.out.println(s.lastIndexOf("bra")); // 7
+    System.out.println(s.indexOf('z'));      // -1
+
+### 4. Изменение и извлечение подстрок (возвращают новую строку!)
+
+•  String substring(int beginIndex): Возвращает новую строку, начинающуюся
+ с beginIndex до конца строки.
+•  String substring(int beginIndex, int endIndex): Возвращает новую строку, 
+начинающуюся с beginIndex и заканчивающуюся (не включая) endIndex.
+
+    String s = "Hello World";
+    System.out.println(s.substring(6));     // World
+    System.out.println(s.substring(0, 5));  // Hello
+
+*  String concat(String str): Объединяет (конкатенирует) текущую строку
+ с другой. Чаще используется оператор + или +=.
+
+    String s1 = "Hello";
+    String s2 = "World";
+    System.out.println(s1.concat(" ").concat(s2)); // "Hello World"
+    System.out.println(s1 + " " + s2);             // "Hello World"
+
+*  String replace(char oldChar, char newChar): Заменяет все вхождения одного
+ символа другим.
+•  String replace(CharSequence target, CharSequence replacement): Заменяет все
+ вхождения одной последовательности символов другой.
+•  String replaceAll(String regex, String replacement): Заменяет все подстроки,
+ соответствующие регулярному выражению (regex), на указанную строку.
+•  String replaceFirst(String regex, String replacement): Заменяет первое
+ вхождение подстроки, соответствующей регулярному выражению.
+
+    String s = "banana";
+    System.out.println(s.replace('a', 'o'));    // bonono
+    System.out.println(s.replace("na", "ta")); // batata
+    String text = "Java is fun. Java is powerful.";
+    System.out.println(text.replaceAll("Java", "Python")); // Python is fun. Python is powerful.
+    System.out.println(text.replaceFirst("Java", "Python")); // Python is fun. Java is powerful.
+
+*  String toLowerCase(): Преобразует все символы строки в нижний регистр.
+•  String toUpperCase(): Преобразует все символы строки в верхний регистр.
+
+    String s = "HeLlO";
+    System.out.println(s.toLowerCase()); // hello
+    System.out.println(s.toUpperCase()); // HELLO
+
+*  String trim(): Удаляет пробельные символы (пробелы, табы, переносы строк)
+ с начала и конца строки.
+•  String strip() (Java 11+): Аналогично trim(), но использует более широкое
+ определение пробельных символов (Unicode whitespace).
+•  String stripLeading() (Java 11+): Удаляет пробельные символы только с начала
+ строки.
+•  String stripTrailing() (Java 11+): Удаляет пробельные символы только с конца
+ строки.
+
+    String s = "   Hello World   \n";
+    System.out.println("'" + s.trim() + "'");          // 'Hello World'
+    System.out.println("'" + s.strip() + "'");         // 'Hello World'
+    System.out.println("'" + s.stripLeading() + "'");  // 'Hello World   '
+    System.out.println("'" + s.stripTrailing() + "'"); // '   Hello World'
+
+### 5. Разбиение и объединение строк
+
+•  String[] split(String regex): Разбивает строку на массив подстрок
+ по указанному регулярному выражению-разделителю.
+
+    String csv = "apple,banana,orange";
+    String[] fruits = csv.split(",");
+    for (String fruit : fruits) {
+        System.out.println(fruit.trim()); // apple, banana, orange
+    }
+    String sentence = "This is a test sentence.";
+    String[] words = sentence.split(" ");
+    System.out.println(words.length); // 5
+
+*  static String join(CharSequence delimiter, CharSequence... elements) (Java 8+): 
+Объединяет массив или список строк в одну строку, используя указанный разделитель.
+
+    String[] fruitsArray = {"apple", "banana", "orange"};
+    System.out.println(String.join(" | ", fruitsArray)); // apple | banana | orange
+
+    List<String> cities = Arrays.asList("London", "Paris", "Tokyo");
+    System.out.println(String.join(", ", cities)); // London, Paris, Tokyo
+
+### 6. Преобразование типов
+
+•  char[] toCharArray(): Преобразует строку в массив символов.
+
+    String s = "Java";
+    char[] chars = s.toCharArray(); // ['J', 'a', 'v', 'a']
+
+*  byte[] getBytes() / byte[] getBytes(Charset charset): Преобразует строку в 
+массив байтов, используя кодировку по умолчанию или указанную.
+
+    String s = "Hello";
+    byte[] utf8Bytes = s.getBytes(StandardCharsets.UTF_8);
+    // ...
+
+*  static String valueOf(primitiveType/Object data): Статический метод, 
+преобразующий данные различных типов (примитивы, объекты) в строковое представление.
+
+    int num = 123;
+    boolean bool = true;
+    double d = 3.14;
+    Object obj = new Object();
+
+    System.out.println(String.valueOf(num));  // "123"
+    System.out.println(String.valueOf(bool)); // "true"
+    System.out.println(String.valueOf(d));    // "3.14"
+    System.out.println(String.valueOf(obj));  // String representation of obj (e.g., hashcode)
+
+### 7. Форматирование строк
+
+•  static String format(String format, Object... args): Создает форматированную 
+строку, аналогично функции printf в C.
+
+    String name = "Alice";
+    int age = 30;
+    double balance = 123.456;
+
+    String formattedString = String.format("Имя: %s, Возраст: %d, Баланс: %.2f", name, age, balance);
+    System.out.println(formattedString); // Имя: Alice, Возраст: 30, Баланс: 123.46
+
+### 8. Работа с регулярными выражениями
+
+•  boolean matches(String regex): Проверяет, полностью ли строка соответствует 
+заданному регулярному выражению.
+
+    String email = "test@example.com";
+    System.out.println(email.matches("[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,6}")); // true
+
+(Также см. replaceAll и replaceFirst выше)
+
+---
+
+▌Важные моменты: String, StringBuilder, StringBuffer
+
+Помните о неизменяемости String. Если вам нужно выполнять много операций 
+по изменению строк (например, в цикле конкатенировать много строк), 
+использование String будет неэффективным, так как каждый раз будет 
+создаваться новый объект.
+
+В таких случаях используйте:
+
+•  StringBuilder: Для однопоточных операций, когда нужна изменяемая 
+последовательность символов. Он быстрее StringBuffer.
+•  StringBuffer: Для многопоточных операций, когда нужна изменяемая 
+последовательность символов, и требуется потокобезопасность (методы синхронизированы).
+
+// Плохая производительность для множественных конкатенаций
+String result = "";
+for (int i = 0; i < 1000; i++) {
+    result += i; // Каждый раз создается новый String объект
+}
+
+// Хорошая производительность
+StringBuilder sb = new StringBuilder();
+for (int i = 0; i < 1000; i++) {
+    sb.append(i);
+}
+String finalResult = sb.toString();
+

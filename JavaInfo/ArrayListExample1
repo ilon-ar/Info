@@ -1,0 +1,130 @@
+import java.util.ArrayList;
+
+class Product {
+    private String name;
+    private double price;
+    
+    public Product(String name, double price) {
+        this.name = name;
+        this.price = price;
+    }
+    
+    public String getName() { return name; }
+    public double getPrice() { return price; }
+    
+    @Override
+    public String toString() {
+        return String.format("%s - $%.2f", name, price);
+    }
+}
+
+class ShoppingCart {
+    private String customerName;
+    private ArrayList<Product> items;
+    private double discount;
+    
+    // Конструктор 1: Пустая корзина
+    public ShoppingCart(String customerName) {
+        this.customerName = customerName;
+        this.items = new ArrayList<>();
+        this.discount = 0.0;
+    }
+    
+    // Конструктор 2: Корзина с начальными товарами
+    public ShoppingCart(String customerName, ArrayList<Product> initialItems) {
+        this(customerName);
+        if (initialItems != null) {
+            this.items.addAll(initialItems);
+        }
+    }
+    
+    // Конструктор 3: Корзина со скидкой
+    public ShoppingCart(String customerName, double discount) {
+        this(customerName);
+        this.discount = Math.max(0, Math.min(discount, 50)); // Ограничение скидки 0-50%
+    }
+    
+    // Конструктор 4: Копирующий конструктор
+    public ShoppingCart(ShoppingCart other) {
+        this.customerName = other.customerName;
+        this.items = new ArrayList<>(other.items); // Глубокое копирование не происходит!
+        this.discount = other.discount;
+    }
+    
+    // Методы
+    public void addProduct(Product product) {
+        items.add(product);
+    }
+    
+    public void addProducts(ArrayList<Product> products) {
+        items.addAll(products);
+    }
+    
+    public void removeProduct(String productName) {
+        items.removeIf(p -> p.getName().equalsIgnoreCase(productName));
+    }
+    
+    public double calculateTotal() {
+        double total = 0;
+        for (Product p : items) {
+            total += p.getPrice();
+        }
+        return total * (1 - discount / 100);
+    }
+    
+    public ArrayList<Product> getItems() {
+        return new ArrayList<>(items); // Защитное копирование
+    }
+    
+    @Override
+    public String toString() {
+        StringBuilder sb = new StringBuilder();
+        sb.append("Корзина покупателя: ").append(customerName).append("\n");
+        sb.append("Товары (").append(items.size()).append("):\n");
+        
+        for (Product item : items) {
+            sb.append("  - ").append(item).append("\n");
+        }
+        
+        sb.append(String.format("Итого: $%.2f", calculateTotal()));
+        if (discount > 0) {
+            sb.append(String.format(" (скидка %.0f%%)", discount));
+        }
+        
+        return sb.toString();
+    }
+}
+
+// Использование
+class Main2 {
+    public static void main(String[] args) {
+        // Создание товаров
+        Product milk = new Product("Молоко", 2.5);
+        Product bread = new Product("Хлеб", 1.2);
+        Product eggs = new Product("Яйца", 3.0);
+        
+        // Создание начального списка товаров
+        ArrayList<Product> initialProducts = new ArrayList<>();
+        initialProducts.add(milk);
+        initialProducts.add(bread);
+        
+        // Создание корзины разными способами
+        ShoppingCart cart1 = new ShoppingCart("Иван"); // Пустая корзина
+        cart1.addProduct(eggs);
+        System.out.println(cart1);
+        
+        ShoppingCart cart2 = new ShoppingCart("Мария", initialProducts); // С начальными товарами
+        cart2.addProduct(new Product("Шоколад", 2.0));
+        System.out.println("\n" + cart2);
+        
+        ShoppingCart cart3 = new ShoppingCart("Алексей", 10.0); // Со скидкой 10%
+        cart3.addProducts(initialProducts);
+        System.out.println("\n" + cart3);
+        
+        // Копирование корзины
+        ShoppingCart cart4 = new ShoppingCart(cart2);
+        cart4.addProduct(new Product("Сок", 1.5));
+        System.out.println("\nОригинал:\n" + cart2);
+        System.out.println("\nКопия:\n" + cart4);
+    }
+}

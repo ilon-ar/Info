@@ -1,0 +1,87 @@
+import java.util.ArrayList;
+
+public class Student {
+    private String name;
+    private String group;
+    private ArrayList<Integer> grades; // ArrayList как поле класса
+    
+    // Конструктор с инициализацией пустого списка
+    public Student(String name, String group) {
+        this.name = name;
+        this.group = group;
+        this.grades = new ArrayList<>(); // Инициализация в конструкторе
+    }
+    
+    // Конструктор с передачей готового списка оценок
+    public Student(String name, String group, ArrayList<Integer> initialGrades) {
+        this.name = name;
+        this.group = group;
+        this.grades = new ArrayList<>(initialGrades); // Защитное копирование
+    }
+    
+    // Конструктор с массивом оценок
+    public Student(String name, String group, int[] initialGrades) {
+        this(name, group); // Вызов первого конструктора
+        for (int grade : initialGrades) {
+            this.grades.add(grade);
+        }
+    }
+    
+    // Методы для работы с оценками
+    public void addGrade(int grade) {
+        if (grade >= 1 && grade <= 5) {
+            grades.add(grade);
+        }
+    }
+    
+    public double getAverageGrade() {
+        if (grades.isEmpty()) return 0.0;
+        
+        int sum = 0;
+        for (int grade : grades) {
+            sum += grade;
+        }
+        return (double) sum / grades.size();
+    }
+    
+    // Геттеры и сеттеры
+    public ArrayList<Integer> getGrades() {
+        return new ArrayList<>(grades); // Возвращаем копию для защиты
+    }
+    
+    public void setGrades(ArrayList<Integer> newGrades) {
+        this.grades = new ArrayList<>(newGrades); // Защитное копирование
+    }
+    
+    @Override
+    public String toString() {
+        return String.format("Student{name='%s', group='%s', grades=%s, avg=%.2f}",
+                name, group, grades, getAverageGrade());
+    }
+}
+
+// Использование
+class Main1 {
+    public static void main(String[] args) {
+        // Создание студента с пустым списком оценок
+        Student student1 = new Student("Иван Иванов", "Группа А");
+        student1.addGrade(5);
+        student1.addGrade(4);
+        student1.addGrade(5);
+        System.out.println(student1);
+        
+        // Создание студента с готовым списком
+        ArrayList<Integer> initialGrades = new ArrayList<>();
+        initialGrades.add(4);
+        initialGrades.add(5);
+        initialGrades.add(3);
+        
+        Student student2 = new Student("Мария Петрова", "Группа Б", initialGrades);
+        System.out.println(student2);
+        
+        // Создание студента с массивом оценок
+        int[] gradesArray = {5, 4, 5, 3, 4};
+        Student student3 = new Student("Алексей Сидоров", "Группа В", gradesArray);
+        System.out.println(student3);
+    }
+}
